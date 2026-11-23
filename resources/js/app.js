@@ -82,8 +82,48 @@ document.querySelectorAll('form[data-swal-confirm]').forEach((form) => {
     });
 });
 
+document.querySelectorAll('[data-dashboard-feature-form]').forEach((form) => {
+    const toggle = form.querySelector('.toggle-switch-input');
+    const status = form.querySelector('.dashboard-feature-status');
+
+    toggle?.addEventListener('change', async () => {
+        const previousValue = !toggle.checked;
+        const formData = new FormData(form);
+        formData.set('enabled', toggle.checked ? '1' : '0');
+        toggle.disabled = true;
+        status.textContent = 'Saving...';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+            });
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Could not save this preference.');
+            }
+
+            status.textContent = toggle.checked ? 'On' : 'Off';
+        } catch (error) {
+            toggle.checked = previousValue;
+            status.textContent = 'Could not save';
+            toast.fire({ icon: 'error', title: error.message || 'Could not save this preference.' });
+        } finally {
+            toggle.disabled = false;
+        }
+    });
+});
+
 const sidebar = document.querySelector('.sidebar');
 const sidebarToggle = sidebar?.querySelector('.sidebar-toggle');
+const settingsToggle = sidebar?.querySelector('.nav-group-toggle');
+const settingsSubmenu = sidebar?.querySelector('#settings-submenu');
 
 sidebarToggle?.addEventListener('click', () => {
     const isExpanded = sidebarToggle.getAttribute('aria-expanded') === 'true';
@@ -91,6 +131,13 @@ sidebarToggle?.addEventListener('click', () => {
     sidebarToggle.setAttribute('aria-expanded', String(!isExpanded));
     sidebarToggle.setAttribute('aria-label', isExpanded ? 'Open navigation menu' : 'Close navigation menu');
     sidebar?.classList.toggle('is-expanded', !isExpanded);
+});
+
+settingsToggle?.addEventListener('click', () => {
+    const isExpanded = settingsToggle.getAttribute('aria-expanded') === 'true';
+
+    settingsToggle.setAttribute('aria-expanded', String(!isExpanded));
+    settingsSubmenu.hidden = isExpanded;
 });
 
 sidebar?.querySelectorAll('.side-nav a').forEach((link) => {

@@ -28,6 +28,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/expenses.pdf', [ReportController::class, 'expensesPdf'])->name('reports.expenses-pdf');
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::get('/settings/dashboard', [SettingController::class, 'dashboard'])->name('settings.dashboard');
+    Route::post('/settings/dashboard', [SettingController::class, 'updateDashboardFeature'])->name('settings.dashboard.update');
     Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
     Route::post('/settings/open-backup-folder', [SettingController::class, 'openBackupFolder'])->name('settings.open-backup-folder');
     Route::post('/settings/database-backup', [SettingController::class, 'backup'])->name('settings.backup');

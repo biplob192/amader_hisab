@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Expense;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -47,8 +48,25 @@ class DashboardController extends Controller
             'filter_field' => 'spent_on', 'range_date_start' => $yearStart, 'range_date_end' => $yearEnd,
             'where_raw' => 'user_id = '.$userId, 'chart_color' => '43, 107, 76, 1', 'chart_height' => '280px',
         ]);
+        $storedDashboardSettings = Setting::query()->where('key', 'dashboard_settings')->value('value');
+        $decodedDashboardSettings = is_string($storedDashboardSettings) ? json_decode($storedDashboardSettings, true) : null;
+        $dashboardFeatures = [
+            'summary_cards' => true,
+            'spending_trend' => true,
+            'recent_activity' => true,
+            'category_breakdown' => true,
+        ];
+
+        if (is_array($decodedDashboardSettings)) {
+            foreach ($dashboardFeatures as $feature => $enabled) {
+                if (is_bool($decodedDashboardSettings[$feature] ?? null)) {
+                    $dashboardFeatures[$feature] = $decodedDashboardSettings[$feature];
+                }
+            }
+        }
 
         return view('dashboard', [
+            'dashboardFeatures' => $dashboardFeatures,
             'month' => $month,
             'firstExpenseMonth' => $firstExpenseMonth,
             'dailyExpenseChart' => $dailyExpenseChart,

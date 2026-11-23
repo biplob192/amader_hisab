@@ -11,7 +11,15 @@
         <a class="nav-item {{ request()->routeIs('expenses.*') ? 'active' : '' }}" href="{{ route('expenses.index') }}"><span aria-hidden="true">&#8597;</span> Expenses</a>
         <a class="nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}"><span aria-hidden="true">&#8803;</span> Reports</a>
         <a class="nav-item {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}"><span aria-hidden="true">&#10064;</span> Categories</a>
-        <a class="nav-item {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.index') }}"><span aria-hidden="true">&#9881;</span> Settings</a>
+        <div class="nav-group {{ request()->routeIs('settings.*') ? 'is-active' : '' }}">
+            <button class="nav-item nav-group-toggle {{ request()->routeIs('settings.*') ? 'active' : '' }}" type="button" aria-expanded="{{ request()->routeIs('settings.*') ? 'true' : 'false' }}" aria-controls="settings-submenu">
+                <span aria-hidden="true">&#9881;</span> Settings <span class="nav-group-arrow" aria-hidden="true">&#9656;</span>
+            </button>
+            <div class="nav-submenu" id="settings-submenu" aria-label="Settings" @if (! request()->routeIs('settings.*')) hidden @endif>
+                <a class="nav-subitem {{ request()->routeIs('settings.index') ? 'active' : '' }}" href="{{ route('settings.index') }}">General</a>
+                <a class="nav-subitem {{ request()->routeIs('settings.dashboard') ? 'active' : '' }}" href="{{ route('settings.dashboard') }}">Dashboard</a>
+            </div>
+        </div>
     </nav>
     <div class="sidebar-bottom">
         <div class="profile-row">

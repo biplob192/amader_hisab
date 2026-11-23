@@ -16,6 +16,15 @@ class SettingController extends Controller
 {
     private const BACKUP_DIRECTORY_KEY = 'database_backup_directory';
 
+    private const DASHBOARD_SETTINGS_KEY = 'dashboard_settings';
+
+    private const DASHBOARD_FEATURES = [
+        'summary_cards' => 'Summary cards',
+        'spending_trend' => 'Spending trend',
+        'recent_activity' => 'Recent activity',
+        'category_breakdown' => 'Category breakdown',
+    ];
+
     public function index(): View
     {
         $backupDirectory = Setting::query()->where('key', self::BACKUP_DIRECTORY_KEY)->value('value');
@@ -24,6 +33,69 @@ class SettingController extends Controller
             'backupDirectory' => $backupDirectory,
             'backups' => $this->recentBackups($backupDirectory),
         ]);
+    }
+
+    public function dashboard(): View
+    {
+        return view('settings.DashboardSettings', [
+            'dashboardFeatures' => $this->dashboardFeatures(),
+            'featureLabels' => self::DASHBOARD_FEATURES,
+        ]);
+    }
+
+    public function updateDashboardFeature(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'feature' => ['required', 'string', 'in:'.implode(',', array_keys(self::DASHBOARD_FEATURES))],
+            'enabled' => ['required', 'boolean'],
+        ]);
+        $settings = $this->dashboardSettings();
+
+        foreach (array_keys(self::DASHBOARD_FEATURES) as $feature) {
+            if (! is_bool($settings[$feature] ?? null)) {
+                $settings[$feature] = true;
+            }
+        }
+
+        $settings[$validated['feature']] = (bool) $validated['enabled'];
+
+        Setting::query()->updateOrCreate(
+            ['key' => self::DASHBOARD_SETTINGS_KEY],
+            ['value' => json_encode($settings, JSON_THROW_ON_ERROR)],
+        );
+
+        return response()->json([
+            'message' => self::DASHBOARD_FEATURES[$validated['feature']].' preference saved.',
+            'features' => $this->dashboardFeatures(),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function dashboardSettings(): array
+    {
+        $storedSettings = Setting::query()->where('key', self::DASHBOARD_SETTINGS_KEY)->value('value');
+        $decodedSettings = is_string($storedSettings) ? json_decode($storedSettings, true) : null;
+
+        return is_array($decodedSettings) ? $decodedSettings : [];
+    }
+
+    /**
+     * @return array<string, bool>
+     */
+    private function dashboardFeatures(): array
+    {
+        $storedSettings = $this->dashboardSettings();
+        $features = array_fill_keys(array_keys(self::DASHBOARD_FEATURES), true);
+
+        foreach ($features as $feature => $enabled) {
+            if (is_bool($storedSettings[$feature] ?? null)) {
+                $features[$feature] = $storedSettings[$feature];
+            }
+        }
+
+        return $features;
     }
 
     public function update(Request $request): RedirectResponse

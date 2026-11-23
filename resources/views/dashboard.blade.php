@@ -13,6 +13,7 @@
         </div>
     </header>
 
+    @if ($dashboardFeatures['summary_cards'])
     <section class="stats-grid dashboard-summary">
         <article class="stat-card">
             <div class="stat-top">
@@ -73,7 +74,9 @@
             <div class="stat-foot"><span>Daily average for {{ $month->format('F Y') }}</span></div>
         </article>
     </section>
+    @endif
 
+    @if ($dashboardFeatures['category_breakdown'])
     <div class="dashboard-section-heading">
         <div>
             <h2>Spending breakdown</h2>
@@ -111,7 +114,9 @@
             @endforelse
         </article>
     </section>
+    @endif
 
+    @if ($dashboardFeatures['recent_activity'])
     <section class="activity-card dashboard-recent">
         <div class="activity-heading">
             <div>
@@ -132,7 +137,9 @@
             </div>
         @endif
     </section>
+    @endif
 
+    @if ($dashboardFeatures['spending_trend'])
     <section class="dashboard-charts" aria-label="Expense charts">
         <article class="info-card dashboard-chart-card">
             <div class="info-card-heading">
@@ -151,12 +158,15 @@
             </div>{!! $monthlyExpenseChart->renderHtml() !!}
         </article>
     </section>
+    @endif
 
     <footer class="dashboard-footer"><span>Family finances, a little clearer.</span><span>AMADER HISAB · HOUSEHOLD</span></footer>
 @endsection
 
 @section('javascript')
+    @if ($dashboardFeatures['spending_trend'])
     {!! $dailyExpenseChart->renderChartJsLibrary() !!}
     {!! $dailyExpenseChart->renderJs() !!}
     {!! $monthlyExpenseChart->renderJs() !!}
+    @endif
 @endsection
