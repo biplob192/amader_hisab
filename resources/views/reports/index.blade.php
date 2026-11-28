@@ -12,8 +12,9 @@
         </div>
     </header>
     <section class="report-summary">
-        <div><span class="banner-eyebrow">TOTAL SPENDING · {{ strtoupper($month->format('F Y')) }}</span><strong>৳ {{ number_format($total, 2) }}</strong><small>Previous month: ৳ {{ number_format($previousTotal, 2) }}</small></div>
-        <div><span class="banner-eyebrow">HIGHEST CATEGORY</span><strong class="report-top-category">{{ $highest && $highest->amount > 0 ? $highest->category->name : 'No spending yet' }}</strong><small>{{ $highest && $highest->amount > 0 ? '৳ ' . number_format($highest->amount, 2) . ' this month' : 'Add expenses to compare' }}</small></div>
+        <div><span class="banner-eyebrow">TOTAL SPENDING · {{ strtoupper($month->format('F Y')) }}</span><strong>&#2547; {{ number_format($total, 2) }}</strong><small>Previous month: &#2547; {{ number_format($previousTotal, 2) }}</small></div>
+        <div><span class="banner-eyebrow">HIGHEST CATEGORY</span><strong class="report-top-category">{{ $highest && $highest->amount > 0 ? $highest->category->name : 'No spending yet' }}</strong><small>@if($highest && $highest->amount > 0)৳ {{ number_format($highest->amount, 2) }} this month @else Add expenses to compare @endif</small><small>@if($previousHighest && $previousHighest->previous > 0)Previous month: {{ $previousHighest->category->name }} · ৳ {{ number_format($previousHighest->previous, 2) }}@else Previous month: No spending yet @endif</small></div>
+        <div><span class="banner-eyebrow">AVG/DAY</span><strong>&#2547; {{ number_format($averagePerDay, 2) }}</strong><small>Previous month: &#2547; {{ number_format($previousAveragePerDay, 2) }}</small></div>
     </section>
     <section class="activity-card report-card">
         <div class="activity-heading">

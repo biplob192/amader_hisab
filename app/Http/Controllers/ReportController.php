@@ -20,6 +20,7 @@ class ReportController extends Controller
         $end = $month->copy()->endOfMonth()->toDateString();
         $previousStart = $month->copy()->subMonth()->startOfMonth()->toDateString();
         $previousEnd = $month->copy()->subMonth()->endOfMonth()->toDateString();
+        $previousMonth = $month->copy()->subMonth();
         $userId = $request->user()->id;
 
         $current = Expense::query()->where('user_id', $userId)->whereBetween('spent_on', [$start, $end])
@@ -43,15 +44,24 @@ class ReportController extends Controller
             ->selectRaw('DATE(spent_on) as day, SUM(amount - returned_amount) as total')->groupBy('day')->orderBy('day')->get();
 
         $dailyExpenses = Expense::query()->with('category')->where('user_id', $userId)->whereBetween('spent_on', [$start, $end])->orderBy('spent_on')->orderBy('id')->get()->groupBy(fn (Expense $expense) => $expense->spent_on->toDateString());
+        $currentDays = $month->format('Y-m') === now()->format('Y-m')
+            ? (int) now()->format('j')
+            : (int) $month->copy()->endOfMonth()->format('j');
+        $previousDays = $previousMonth->format('Y-m') === now()->format('Y-m')
+            ? (int) now()->format('j')
+            : (int) $previousMonth->copy()->endOfMonth()->format('j');
 
         return view('reports.index', [
             'month' => $month,
             'categories' => $categories,
             'total' => $categories->sum('amount'),
             'previousTotal' => $categories->sum('previous'),
+            'averagePerDay' => $categories->sum('amount') / $currentDays,
+            'previousAveragePerDay' => $categories->sum('previous') / $previousDays,
             'daily' => $daily,
             'dailyExpenses' => $dailyExpenses,
             'highest' => $categories->first(),
+            'previousHighest' => $categories->sortByDesc('previous')->first(),
         ]);
     }
 
