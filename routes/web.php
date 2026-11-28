@@ -26,6 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
     Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/annual', [ReportController::class, 'annual'])->name('reports.annual');
     Route::get('/reports/expenses.pdf', [ReportController::class, 'expensesPdf'])->name('reports.expenses-pdf');
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
     Route::get('/settings/dashboard', [SettingController::class, 'dashboard'])->name('settings.dashboard');

@@ -8,6 +8,7 @@
         </div>
         <div class="header-actions">
             <form method="GET" action="{{ route('reports.index') }}" class="month-form"><label for="month">Report month</label><input id="month" type="month" name="month" value="{{ $month->format('Y-m') }}" onchange="this.form.submit()"></form>
+            <a class="primary-action" href="{{ route('reports.annual') }}">Annual view</a>
             <a class="primary-action" href="{{ route('reports.expenses-pdf', ['month' => $month->format('Y-m')]) }}" target="_blank" rel="noopener">Print preview</a>
         </div>
     </header>
