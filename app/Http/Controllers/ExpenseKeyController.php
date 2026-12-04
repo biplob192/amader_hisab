@@ -13,7 +13,10 @@ class ExpenseKeyController extends Controller
     public function index(): View
     {
         return view('expense-keys.index', [
-            'expenseKeys' => ExpenseKey::query()->orderBy('name')->paginate(10),
+            'expenseKeys' => ExpenseKey::query()
+                ->withSum('expenses', 'amount')
+                ->orderBy('name')
+                ->paginate(10),
         ]);
     }
 

@@ -33,4 +33,9 @@ class Expense extends Model
     {
         return $this->belongsTo(ExpenseCategory::class, 'expense_category_id');
     }
+
+    public function expenseKey(): BelongsTo
+    {
+        return $this->belongsTo(ExpenseKey::class, 'expense_key_id');
+    }
 }
