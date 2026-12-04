@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
+use App\Models\ExpenseKey;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +43,7 @@ class ExpenseController extends Controller
     {
         return view('expenses.create', [
             'categories' => ExpenseCategory::query()->orderBy('name')->get(),
+            'expenseKeys' => ExpenseKey::query()->where('status', true)->orderBy('name')->get(),
             'payers' => self::PAYERS,
         ]);
     }
@@ -62,6 +64,11 @@ class ExpenseController extends Controller
         return view('expenses.edit', [
             'expense' => $expense,
             'categories' => ExpenseCategory::query()->orderBy('name')->get(),
+            'expenseKeys' => ExpenseKey::query()
+                ->where('status', true)
+                ->orWhere('id', $expense->expense_key_id)
+                ->orderBy('name')
+                ->get(),
             'payers' => self::PAYERS,
         ]);
     }
@@ -141,6 +148,7 @@ class ExpenseController extends Controller
     {
         return $request->validate([
             'expense_category_id' => ['required', 'integer', Rule::exists('expense_categories', 'id')],
+            'expense_key_id' => ['nullable', 'integer', Rule::exists('expense_keys', 'id')],
             'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
             'returned_amount' => ['required', 'numeric', 'gte:0', 'lte:amount', 'max:9999999999.99'],
             'paid_by' => ['required', Rule::in(self::PAYERS)],
