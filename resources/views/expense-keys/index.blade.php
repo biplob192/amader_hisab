@@ -13,7 +13,22 @@
         @else
             <div class="table-scroll"><table class="expense-table"><thead><tr><th>NAME</th><th>STATUS</th><th class="align-right">TOTAL EXPENSE</th><th></th></tr></thead><tbody>
                 @foreach ($expenseKeys as $expenseKey)
-                    <tr><td><strong>{{ $expenseKey->name }}</strong></td><td><span class="dashboard-option-status" @if (! $expenseKey->status) style="background:#f1f2f1;color:#788178" @endif>{{ $expenseKey->status ? 'Active' : 'Inactive' }}</span></td><td class="align-right"><strong>৳ {{ number_format((float) ($expenseKey->expenses_sum_amount ?? 0), 2) }}</strong></td><td class="expense-actions"><a class="edit-expense-link" href="{{ route('expense-keys.edit', $expenseKey) }}" aria-label="Edit {{ $expenseKey->name }}">Edit</a><form method="POST" action="{{ route('expense-keys.destroy', $expenseKey) }}" data-swal-confirm="Delete expense key" data-swal-title="Delete this expense key?" data-swal-text="This expense key will be permanently deleted." data-swal-icon="warning">@csrf @method('DELETE')<button class="delete-button" type="submit" aria-label="Delete {{ $expenseKey->name }}">&#215;</button></form></td></tr>
+                    <tr>
+                        <td><strong>{{ $expenseKey->name }}</strong></td>
+                        <td>
+                            <form class="expense-key-status-form" method="POST" action="{{ route('expense-keys.status', $expenseKey) }}" data-expense-key-status-form>
+                                @csrf
+                                <label class="toggle-switch-label" for="expense-key-status-{{ $expenseKey->id }}">
+                                    <span class="visually-hidden">{{ $expenseKey->name }} status</span>
+                                    <input class="toggle-switch-input" id="expense-key-status-{{ $expenseKey->id }}" name="status" type="checkbox" value="1" role="switch" @checked($expenseKey->status)>
+                                    <span class="toggle-switch-track" aria-hidden="true"><span></span></span>
+                                </label>
+                                <span class="dashboard-option-status expense-key-status-label" data-status-label @if (! $expenseKey->status) style="background:#f1f2f1;color:#788178" @endif>{{ $expenseKey->status ? 'Active' : 'Inactive' }}</span>
+                            </form>
+                        </td>
+                        <td class="align-right"><strong>৳ {{ number_format((float) ($expenseKey->expenses_sum_amount ?? 0), 2) }}</strong></td>
+                        <td class="expense-actions"><a class="edit-expense-link" href="{{ route('expense-keys.edit', $expenseKey) }}" aria-label="Edit {{ $expenseKey->name }}">Edit</a><form method="POST" action="{{ route('expense-keys.destroy', $expenseKey) }}" data-swal-confirm="Delete expense key" data-swal-title="Delete this expense key?" data-swal-text="This expense key will be permanently deleted." data-swal-icon="warning">@csrf @method('DELETE')<button class="delete-button" type="submit" aria-label="Delete {{ $expenseKey->name }}">&#215;</button></form></td>
+                    </tr>
                 @endforeach
             </tbody></table></div>
             @php

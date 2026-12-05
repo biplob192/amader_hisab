@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ExpenseKey;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -42,6 +43,20 @@ class ExpenseKeyController extends Controller
         $expenseKey->update($this->validatedExpenseKey($request, $expenseKey));
 
         return to_route('expense-keys.index')->with('status', 'Expense key updated.');
+    }
+
+    public function updateStatus(Request $request, ExpenseKey $expenseKey): JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'boolean'],
+        ]);
+
+        $expenseKey->update(['status' => (bool) $validated['status']]);
+
+        return response()->json([
+            'message' => 'Expense key status updated.',
+            'status' => $expenseKey->status,
+        ]);
     }
 
     public function destroy(ExpenseKey $expenseKey): RedirectResponse

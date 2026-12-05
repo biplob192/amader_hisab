@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/expense-keys', [ExpenseKeyController::class, 'index'])->name('expense-keys.index');
     Route::get('/expense-keys/create', [ExpenseKeyController::class, 'create'])->name('expense-keys.create');
     Route::post('/expense-keys', [ExpenseKeyController::class, 'store'])->name('expense-keys.store');
+    Route::post('/expense-keys/{expenseKey}/status', [ExpenseKeyController::class, 'updateStatus'])->name('expense-keys.status');
     Route::get('/expense-keys/{expenseKey}/edit', [ExpenseKeyController::class, 'edit'])->name('expense-keys.edit');
     Route::put('/expense-keys/{expenseKey}', [ExpenseKeyController::class, 'update'])->name('expense-keys.update');
     Route::delete('/expense-keys/{expenseKey}', [ExpenseKeyController::class, 'destroy'])->name('expense-keys.destroy');

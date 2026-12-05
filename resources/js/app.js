@@ -120,6 +120,48 @@ document.querySelectorAll('[data-dashboard-feature-form]').forEach((form) => {
     });
 });
 
+document.querySelectorAll('[data-expense-key-status-form]').forEach((form) => {
+    const toggle = form.querySelector('.toggle-switch-input');
+    const status = form.querySelector('[data-status-label]');
+
+    toggle?.addEventListener('change', async () => {
+        const previousValue = !toggle.checked;
+        const formData = new FormData(form);
+        formData.set('status', toggle.checked ? '1' : '0');
+        toggle.disabled = true;
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': form.querySelector('input[name="_token"]')?.value || '',
+                },
+            });
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Could not update this expense key.');
+            }
+
+            status.textContent = toggle.checked ? 'Active' : 'Inactive';
+            status.toggleAttribute('style', !toggle.checked);
+            if (!toggle.checked) {
+                status.style.background = '#f1f2f1';
+                status.style.color = '#788178';
+            }
+            toast.fire({ icon: 'success', title: result.message || 'Expense key status updated.' });
+        } catch (error) {
+            toggle.checked = previousValue;
+            toast.fire({ icon: 'error', title: error.message || 'Could not update this expense key.' });
+        } finally {
+            toggle.disabled = false;
+        }
+    });
+});
+
 const sidebar = document.querySelector('.sidebar');
 const sidebarToggle = sidebar?.querySelector('.sidebar-toggle');
 const settingsToggle = sidebar?.querySelector('.nav-group-toggle');
