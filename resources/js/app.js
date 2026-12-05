@@ -162,6 +162,235 @@ document.querySelectorAll('[data-expense-key-status-form]').forEach((form) => {
     });
 });
 
+const expenseKeyModal = document.querySelector('[data-expense-key-modal]');
+
+if (expenseKeyModal) {
+    const availableFilters = expenseKeyModal.querySelector('[data-available-filters]');
+    const availableRows = expenseKeyModal.querySelector('[data-available-expenses]');
+    const availablePagination = expenseKeyModal.querySelector('[data-available-pagination]');
+    const selectAll = expenseKeyModal.querySelector('[data-select-all-expenses]');
+    const selectedCount = expenseKeyModal.querySelector('[data-selected-expense-count]');
+    const bulkAssignForm = expenseKeyModal.querySelector('[data-bulk-assign-form]');
+    const assignConfirmation = expenseKeyModal.querySelector('[data-assign-confirmation]');
+    const selectedExpenseIds = new Set();
+    let availableRequestController;
+    let selectionLimitReached = false;
+
+    const syncSelectedExpenses = () => {
+        availableRows.querySelectorAll('.available-expense-checkbox').forEach((checkbox) => {
+            checkbox.checked = selectedExpenseIds.has(checkbox.value);
+        });
+        const visibleCheckboxes = [...availableRows.querySelectorAll('.available-expense-checkbox')];
+        selectAll.checked = visibleCheckboxes.length > 0 && visibleCheckboxes.every((checkbox) => checkbox.checked);
+        selectedCount.textContent = String(selectedExpenseIds.size);
+    };
+
+    const loadAvailableExpenses = async (url = null) => {
+        availableRequestController?.abort();
+        availableRequestController = new AbortController();
+        expenseKeyModal.classList.add('is-loading');
+
+        try {
+            const query = new URLSearchParams(new FormData(availableFilters));
+            const requestUrl = url || `${expenseKeyModal.dataset.availableUrl}?${query.toString()}`;
+            const response = await fetch(requestUrl, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                signal: availableRequestController.signal,
+            });
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Could not load available expenses.');
+            }
+
+            availableRows.innerHTML = result.expensesHtml;
+            availablePagination.innerHTML = result.paginationHtml;
+            syncSelectedExpenses();
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                availableRows.innerHTML = '<tr><td colspan="7" class="expense-key-loading">Could not load expenses. Please try again.</td></tr>';
+                toast.fire({ icon: 'error', title: error.message || 'Could not load available expenses.' });
+            }
+        } finally {
+            expenseKeyModal.classList.remove('is-loading');
+        }
+    };
+
+    document.querySelector('[data-open-expense-modal]')?.addEventListener('click', () => {
+        expenseKeyModal.showModal();
+        loadAvailableExpenses();
+    });
+
+    expenseKeyModal.querySelectorAll('[data-close-expense-modal]').forEach((button) => {
+        button.addEventListener('click', () => expenseKeyModal.close());
+    });
+
+    expenseKeyModal.querySelector('[data-cancel-assign]')?.addEventListener('click', () => assignConfirmation.close('cancel'));
+    expenseKeyModal.querySelector('[data-confirm-assign]')?.addEventListener('click', () => assignConfirmation.close('confirm'));
+
+    const confirmExpenseAssignment = () => new Promise((resolve) => {
+        assignConfirmation.addEventListener('close', () => {
+            resolve(assignConfirmation.returnValue === 'confirm');
+        }, { once: true });
+        assignConfirmation.showModal();
+    });
+
+    expenseKeyModal.addEventListener('click', (event) => {
+        if (event.target === expenseKeyModal) {
+            expenseKeyModal.close();
+        }
+    });
+
+    availableFilters.addEventListener('submit', (event) => {
+        event.preventDefault();
+        loadAvailableExpenses();
+    });
+
+    availablePagination.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-available-page]');
+        if (!link || link.getAttribute('aria-disabled') === 'true') return;
+
+        event.preventDefault();
+        loadAvailableExpenses(link.href);
+    });
+
+    availableRows.addEventListener('change', (event) => {
+        const checkbox = event.target.closest('.available-expense-checkbox');
+        if (!checkbox) return;
+
+        if (checkbox.checked) {
+            if (selectedExpenseIds.size >= 100) {
+                checkbox.checked = false;
+                toast.fire({ icon: 'error', title: 'You can assign up to 100 expenses at a time.' });
+                return;
+            }
+            selectedExpenseIds.add(checkbox.value);
+        } else {
+            selectedExpenseIds.delete(checkbox.value);
+        }
+        syncSelectedExpenses();
+    });
+
+    selectAll.addEventListener('change', () => {
+        selectionLimitReached = false;
+        availableRows.querySelectorAll('.available-expense-checkbox').forEach((checkbox) => {
+            if (selectAll.checked) {
+                if (selectedExpenseIds.size >= 100 && !selectedExpenseIds.has(checkbox.value)) {
+                    selectionLimitReached = true;
+                    checkbox.checked = false;
+                    return;
+                }
+                selectedExpenseIds.add(checkbox.value);
+            } else {
+                selectedExpenseIds.delete(checkbox.value);
+            }
+        });
+        syncSelectedExpenses();
+        if (selectionLimitReached) {
+            toast.fire({ icon: 'error', title: 'You can assign up to 100 expenses at a time.' });
+        }
+    });
+
+    bulkAssignForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (selectedExpenseIds.size === 0) {
+            toast.fire({ icon: 'error', title: 'Select at least one expense to assign.' });
+            return;
+        }
+
+        if (!await confirmExpenseAssignment()) return;
+
+        const submitButton = bulkAssignForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.classList.add('is-loading');
+
+        try {
+            const payload = new FormData();
+            payload.append('_token', bulkAssignForm.querySelector('input[name="_token"]').value);
+            selectedExpenseIds.forEach((id) => payload.append('expense_ids[]', id));
+            const response = await fetch(`${expenseKeyModal.dataset.assignUrl}${window.location.search}`, {
+                method: 'POST',
+                body: payload,
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+            });
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Could not assign these expenses.');
+            }
+
+            updateAssignedExpenseContent(result);
+            selectedExpenseIds.clear();
+            syncSelectedExpenses();
+            expenseKeyModal.close();
+            toast.fire({ icon: 'success', title: result.message });
+        } catch (error) {
+            toast.fire({ icon: 'error', title: error.message || 'Could not assign these expenses.' });
+        } finally {
+            submitButton.disabled = false;
+            submitButton.classList.remove('is-loading');
+        }
+    });
+}
+
+const updateAssignedExpenseContent = (result) => {
+    const assignedContent = document.querySelector('#assigned-expenses-content');
+    if (!assignedContent) return;
+
+    assignedContent.innerHTML = result.assignedExpensesHtml;
+    document.querySelector('[data-expense-count]').textContent = result.expenseCount;
+    document.querySelector('[data-expense-total]').textContent = `৳ ${Number(result.totalNet).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
+
+document.querySelector('#assigned-expenses-content')?.addEventListener('submit', async (event) => {
+    const form = event.target.closest('[data-remove-expense-form]');
+    if (!form) return;
+
+    event.preventDefault();
+    const confirmation = await Swal.fire({
+        title: 'Remove expense from this key?',
+        text: 'The expense itself will remain in your expenses.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Remove from key',
+        cancelButtonText: 'Cancel',
+        reverseButtons: true,
+        customClass: { popup: 'app-swal-popup', confirmButton: 'app-swal-confirm', cancelButton: 'app-swal-cancel' },
+        buttonsStyling: false,
+    });
+    if (!confirmation.isConfirmed) return;
+
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+
+    try {
+        const response = await fetch(`${form.action}${window.location.search}`, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': form.querySelector('input[name="_token"]')?.value || '',
+            },
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Could not remove this expense from the key.');
+        }
+
+        updateAssignedExpenseContent(result);
+        toast.fire({ icon: 'success', title: result.message });
+    } catch (error) {
+        button.disabled = false;
+        toast.fire({ icon: 'error', title: error.message || 'Could not remove this expense from the key.' });
+    }
+});
+
 const sidebar = document.querySelector('.sidebar');
 const sidebarToggle = sidebar?.querySelector('.sidebar-toggle');
 const settingsToggle = sidebar?.querySelector('.nav-group-toggle');

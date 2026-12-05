@@ -14,7 +14,7 @@
             <div class="table-scroll"><table class="expense-table"><thead><tr><th>NAME</th><th>STATUS</th><th class="align-right">TOTAL EXPENSE</th><th></th></tr></thead><tbody>
                 @foreach ($expenseKeys as $expenseKey)
                     <tr>
-                        <td><strong>{{ $expenseKey->name }}</strong></td>
+                        <td><strong><a class="expense-description-link" href="{{ route('expense-keys.show', $expenseKey) }}">{{ $expenseKey->name }}</a></strong></td>
                         <td>
                             <form class="expense-key-status-form" method="POST" action="{{ route('expense-keys.status', $expenseKey) }}" data-expense-key-status-form>
                                 @csrf

@@ -44,6 +44,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/expense-keys/create', [ExpenseKeyController::class, 'create'])->name('expense-keys.create');
     Route::post('/expense-keys', [ExpenseKeyController::class, 'store'])->name('expense-keys.store');
     Route::post('/expense-keys/{expenseKey}/status', [ExpenseKeyController::class, 'updateStatus'])->name('expense-keys.status');
+    Route::get('/expense-keys/{expenseKey}/available-expenses', [ExpenseKeyController::class, 'availableExpenses'])->name('expense-keys.available-expenses');
+    Route::post('/expense-keys/{expenseKey}/expenses', [ExpenseKeyController::class, 'assignExpenses'])->name('expense-keys.expenses.assign');
+    Route::post('/expense-keys/{expenseKey}/expenses/{expense}/remove', [ExpenseKeyController::class, 'removeExpense'])->name('expense-keys.expenses.remove');
+    Route::get('/expense-keys/{expenseKey}', [ExpenseKeyController::class, 'show'])->name('expense-keys.show');
     Route::get('/expense-keys/{expenseKey}/edit', [ExpenseKeyController::class, 'edit'])->name('expense-keys.edit');
     Route::put('/expense-keys/{expenseKey}', [ExpenseKeyController::class, 'update'])->name('expense-keys.update');
     Route::delete('/expense-keys/{expenseKey}', [ExpenseKeyController::class, 'destroy'])->name('expense-keys.destroy');
