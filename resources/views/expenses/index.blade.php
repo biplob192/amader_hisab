@@ -28,15 +28,34 @@
                     @endforeach
                 </select>
             </div>
-            <div class="form-field"><label for="filter-from">From date</label><input id="filter-from" class="text-input" type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}"></div>
-            <div class="form-field"><label for="filter-to">To date</label><input id="filter-to" class="text-input" type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}"></div>
             <div class="form-field"><label for="per-page">Records per page</label><select id="per-page" class="text-input" name="per_page">
                     <option value="5" @selected($perPage === 5)>5</option>
                     <option value="10" @selected($perPage === 10)>10</option>
                     <option value="25" @selected($perPage === 25)>25</option>
                     <option value="50" @selected($perPage === 50)>50</option>
                 </select></div>
-            <div class="filter-actions"><button class="primary-action" type="submit">Apply</button><a class="clear-filters" href="{{ route('expenses.index') }}">Clear</a></div>
+            <div class="filter-actions"><button class="primary-action" type="submit">Apply Filters</button><button class="advanced-filter-trigger" type="button" data-open-expense-filters aria-haspopup="dialog" aria-controls="expense-advanced-filters">Advanced Filter</button><button class="clear-filters reset-filter-button" type="button" data-reset-expense-filters data-reset-url="{{ route('expenses.index') }}">Reset Filters</button></div>
+
+            <dialog class="expense-filter-drawer" id="expense-advanced-filters" aria-labelledby="expense-filter-title">
+                <div class="expense-filter-drawer-content">
+                    <header class="expense-filter-drawer-header">
+                        <div><span class="eyebrow login-eyebrow">REFINE RESULTS</span><h2 id="expense-filter-title">Advanced filters</h2><p>Combine these with the filters on the expenses page.</p></div>
+                        <button class="expense-filter-close" type="button" data-close-expense-filters aria-label="Close advanced filters">&times;</button>
+                    </header>
+                    <div class="expense-filter-drawer-fields">
+                        <div class="form-field"><label for="filter-expense-key">Expense key</label><select id="filter-expense-key" class="text-input" name="expense_key_id">
+                                <option value="">All expense keys</option>
+                                @foreach ($expenseKeys as $expenseKey)
+                                    <option value="{{ $expenseKey->id }}" @selected(($filters['expense_key_id'] ?? '') == $expenseKey->id)>{{ $expenseKey->name }}</option>
+                                @endforeach
+                            </select></div>
+                        <div class="form-field"><label for="filter-from">From date</label><input id="filter-from" class="text-input" type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}"></div>
+                        <div class="form-field"><label for="filter-to">To date</label><input id="filter-to" class="text-input" type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}"></div>
+                        <div class="form-field"><label for="filter-specific-date">Specific date</label><input id="filter-specific-date" class="text-input" type="date" name="specific_date" value="{{ $filters['specific_date'] ?? '' }}"></div>
+                    </div>
+                    <footer class="expense-filter-drawer-actions"><button class="clear-filters reset-filter-button" type="button" data-reset-expense-filters data-reset-url="{{ route('expenses.index') }}">Reset Filters</button><button class="primary-action" type="submit">Apply Filters</button></footer>
+                </div>
+            </dialog>
         </form>
     </section>
     <section class="activity-card expense-table-card">

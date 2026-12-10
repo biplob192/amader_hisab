@@ -418,3 +418,26 @@ sidebar?.querySelectorAll('.side-nav a').forEach((link) => {
         sidebar?.classList.remove('is-expanded');
     });
 });
+const expenseFilterDialog = document.querySelector('#expense-advanced-filters');
+const openExpenseFilterButton = document.querySelector('[data-open-expense-filters]');
+const closeExpenseFilterButton = expenseFilterDialog?.querySelector('[data-close-expense-filters]');
+
+openExpenseFilterButton?.addEventListener('click', () => {
+    expenseFilterDialog?.showModal();
+});
+
+closeExpenseFilterButton?.addEventListener('click', () => {
+    expenseFilterDialog?.close();
+});
+
+expenseFilterDialog?.addEventListener('click', (event) => {
+    if (event.target === expenseFilterDialog) {
+        expenseFilterDialog.close();
+    }
+});
+
+document.querySelectorAll('[data-reset-expense-filters]').forEach((button) => {
+    button.addEventListener('click', () => {
+        window.location.assign(button.dataset.resetUrl);
+    });
+});

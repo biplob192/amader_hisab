@@ -32,6 +32,7 @@ class ExpenseController extends Controller
             'expenses' => $query->latest('spent_on')->latest('id')->paginate($perPage)->withQueryString(),
             'totalNet' => $totalNet,
             'categories' => ExpenseCategory::query()->orderBy('name')->get(),
+            'expenseKeys' => ExpenseKey::query()->orderBy('name')->get(),
             'payers' => self::PAYERS,
             'filters' => $filters,
             'perPage' => $perPage,
@@ -111,9 +112,11 @@ class ExpenseController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:160'],
             'expense_category_id' => ['nullable', 'integer', Rule::exists('expense_categories', 'id')],
+            'expense_key_id' => ['nullable', 'integer', Rule::exists('expense_keys', 'id')],
             'paid_by' => ['nullable', Rule::in(self::PAYERS)],
             'date_from' => ['nullable', 'date_format:Y-m-d'],
             'date_to' => ['nullable', 'date_format:Y-m-d'],
+            'specific_date' => ['nullable', 'date_format:Y-m-d'],
             'per_page' => ['nullable', 'integer', Rule::in([5, 10, 25, 50])],
         ]);
 
@@ -139,9 +142,11 @@ class ExpenseController extends Controller
 
         return $query
             ->when($filters['expense_category_id'] ?? null, fn (Builder $query, $categoryId) => $query->where('expense_category_id', $categoryId))
+            ->when($filters['expense_key_id'] ?? null, fn (Builder $query, $expenseKeyId) => $query->where('expense_key_id', $expenseKeyId))
             ->when($filters['paid_by'] ?? null, fn (Builder $query, $paidBy) => $query->where('paid_by', $paidBy))
             ->when($filters['date_from'] ?? null, fn (Builder $query, $date) => $query->whereDate('spent_on', '>=', $date))
-            ->when($filters['date_to'] ?? null, fn (Builder $query, $date) => $query->whereDate('spent_on', '<=', $date));
+            ->when($filters['date_to'] ?? null, fn (Builder $query, $date) => $query->whereDate('spent_on', '<=', $date))
+            ->when($filters['specific_date'] ?? null, fn (Builder $query, $date) => $query->whereDate('spent_on', $date));
     }
 
     private function validatedExpense(Request $request): array
