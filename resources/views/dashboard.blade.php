@@ -81,7 +81,7 @@
         <div>
             <h2>Spending breakdown</h2>
             <p>See where household money went</p>
-        </div><a class="text-link" href="{{ route('reports.index', ['month' => $month->format('Y-m')]) }}">View reports <span aria-hidden="true">→</span></a>
+        </div><nav class="dashboard-section-links" aria-label="Spending reports"><a class="text-link" href="{{ route('reports.index', ['month' => $month->format('Y-m')]) }}">Monthly report <span aria-hidden="true">&#8594;</span></a><a class="text-link" href="{{ route('reports.annual') }}">Annual report <span aria-hidden="true">&#8594;</span></a></nav>
     </div>
     <section class="dashboard-infographic">
         <article class="info-card">
@@ -122,7 +122,7 @@
             <div>
                 <h2>Recent expenses</h2>
                 <p>Latest household transactions</p>
-            </div><a class="text-link" href="{{ route('expenses.index') }}">All expenses <span aria-hidden="true">→</span></a>
+            </div><nav class="dashboard-section-links" aria-label="Expense navigation"><a class="text-link" href="{{ route('expenses.index') }}">All expenses <span aria-hidden="true">&#8594;</span></a><a class="text-link" href="{{ route('expense-keys.index') }}">Group expenses <span aria-hidden="true">&#8594;</span></a></nav>
         </div>
         @if ($recentExpenses->isEmpty())
             <div class="empty-state">
