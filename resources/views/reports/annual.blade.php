@@ -72,7 +72,10 @@
             {{-- <div class="annual-month-legend"><span><i class="annual-legend-current"></i>{{ $year }}</span><span><i class="annual-legend-previous"></i>{{ $previousYear }}</span></div> --}}
             @foreach($monthlySpending as $month)
                 <div class="annual-month-row">
-                    <strong class="annual-month-name">{{ $month->name }}</strong>
+                    <div class="annual-month-links">
+                        <a class="annual-month-name" href="{{ route('reports.index', ['month' => sprintf('%04d-%02d', $year, $month->number)]) }}">{{ $month->name }}</a>
+                        <a class="text-link annual-month-print-link" href="{{ route('reports.expenses-pdf', ['month' => sprintf('%04d-%02d', $year, $month->number)]) }}" target="_blank" rel="noopener">Print preview</a>
+                    </div>
                     <div class="annual-month-comparison">
                         <div class="annual-month-value-row"><span>Avg/day: ৳ {{ number_format($month->averagePerDay, 2) }}</span><span>Total: ৳ {{ number_format($month->amount, 2) }}</span></div>
                         <div class="annual-month-bars">

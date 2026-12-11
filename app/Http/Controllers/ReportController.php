@@ -61,6 +61,7 @@ class ReportController extends Controller
 
             return (object) [
                 'name' => $monthDate->format('F'),
+                'number' => $monthNumber,
                 'amount' => $amount,
                 'averagePerDay' => $amount / $daysInMonth,
                 'previous' => $previousAmount,
