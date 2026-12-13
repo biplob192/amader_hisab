@@ -181,7 +181,7 @@ class SettingController extends Controller
         $connection = config('database.default');
         $connectionConfig = config("database.connections.{$connection}");
         $extension = ($connectionConfig['driver'] ?? null) === 'sqlite' ? 'sqlite' : 'sql';
-        $filename = 'AmaderHisab-'.$readableName.'-'.now()->format('Y-m-d_H-i-s-u').'.'.$extension;
+        $filename = 'AmaderHisab-'.$readableName.'-'.now()->format('M-d-Y_H-i-s-u').'.'.$extension;
         $backupPath = $realDirectory.DIRECTORY_SEPARATOR.$filename;
 
         try {
