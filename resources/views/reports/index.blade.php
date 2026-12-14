@@ -25,7 +25,8 @@
             </div><span class="activity-count">{{ $month->format('M Y') }} vs {{ $month->copy()->subMonth()->format('M Y') }}</span>
         </div>@php($maxValue = max(1, (float) $categories->max('amount'), (float) $categories->max('previous')))<div class="category-report-list">
             @forelse($categories as $row)
-                <div class="category-report-row">
+                <details class="category-report-row">
+                    <summary class="category-report-summary">
                     <div class="category-report-heading"><span class="category-label"><i style="--category-color:{{ $row->category->color }}"></i>{{ $row->category->name }}</span><strong>৳ {{ number_format($row->amount, 2) }}</strong></div>
                     <div class="comparison-track"><i class="comparison-current" style="--bar-width:{{ ($row->amount / $maxValue) * 100 }}%;--category-color:{{ $row->category->color }}"></i></div>
                     <div class="category-report-meta"><span>Previous: ৳ {{ number_format($row->previous, 2) }}</span>
@@ -35,7 +36,14 @@
                         <span class="trend-new">New this month</span>@else<span>No expenses</span>
                         @endif
                     </div>
-            </div>@empty<div class="empty-state"><strong>No categories yet</strong>
+                    </summary>
+                    <div class="category-expenses">
+                        @foreach ($categoryExpenses->get($row->category->id, collect()) as $expense)
+                            <div class="category-expense"><time>{{ $expense->spent_on->format('M j') }}</time><span class="category-expense-note">{{ $expense->notes ?: 'No notes' }}</span><span class="payer-chip">{{ $expense->paid_by }}</span><strong>৳ {{ number_format($expense->net_amount, 2) }}</strong></div>
+                        @endforeach
+                    </div>
+                </details>
+            @empty<div class="empty-state"><strong>No categories yet</strong>
                     <p>Default categories will appear after setup.</p>
                 </div>
             @endforelse

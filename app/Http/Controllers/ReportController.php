@@ -118,6 +118,7 @@ class ReportController extends Controller
             ->selectRaw('DATE(spent_on) as day, SUM(amount - returned_amount) as total')->groupBy('day')->orderBy('day')->get();
 
         $dailyExpenses = Expense::query()->with('category')->where('user_id', $userId)->whereBetween('spent_on', [$start, $end])->orderBy('spent_on')->orderBy('id')->get()->groupBy(fn (Expense $expense) => $expense->spent_on->toDateString());
+        $categoryExpenses = $dailyExpenses->flatten(1)->groupBy('expense_category_id');
         $currentDays = $month->format('Y-m') === now()->format('Y-m')
             ? (int) now()->format('j')
             : (int) $month->copy()->endOfMonth()->format('j');
@@ -134,6 +135,7 @@ class ReportController extends Controller
             'previousAveragePerDay' => $categories->sum('previous') / $previousDays,
             'daily' => $daily,
             'dailyExpenses' => $dailyExpenses,
+            'categoryExpenses' => $categoryExpenses,
             'highest' => $categories->first(),
             'previousHighest' => $categories->sortByDesc('previous')->first(),
         ]);

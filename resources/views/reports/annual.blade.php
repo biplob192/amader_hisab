@@ -74,7 +74,7 @@
                 <div class="annual-month-row">
                     <div class="annual-month-links">
                         <a class="annual-month-name" href="{{ route('reports.index', ['month' => sprintf('%04d-%02d', $year, $month->number)]) }}">{{ $month->name }}</a>
-                        <a class="text-link annual-month-print-link" href="{{ route('reports.expenses-pdf', ['month' => sprintf('%04d-%02d', $year, $month->number)]) }}" target="_blank" rel="noopener">Print preview</a>
+                        <a class="text-link annual-month-print-link" href="{{ route('reports.expenses-pdf', ['month' => sprintf('%04d-%02d', $year, $month->number)]) }}" target="_blank" rel="noopener">Print preview <svg class="new-tab-icon" aria-hidden="true" viewBox="0 0 16 16" focusable="false"><path d="M9 2h5v5M14 2 7 9"/><path d="M12 9v4H3V4h4"/></svg></a>
                     </div>
                     <div class="annual-month-comparison">
                         <div class="annual-month-value-row"><span>Avg/day: ৳ {{ number_format($month->averagePerDay, 2) }}</span><span>Total: ৳ {{ number_format($month->amount, 2) }}</span></div>
