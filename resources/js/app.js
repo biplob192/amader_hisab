@@ -408,7 +408,31 @@ settingsToggle?.addEventListener('click', () => {
     const isExpanded = settingsToggle.getAttribute('aria-expanded') === 'true';
 
     settingsToggle.setAttribute('aria-expanded', String(!isExpanded));
-    settingsSubmenu.hidden = isExpanded;
+
+    if (isExpanded) {
+        settingsSubmenu.classList.remove('is-open');
+
+        const hideSubmenu = (event) => {
+            if (event && (event.target !== settingsSubmenu || event.propertyName !== 'max-height')) return;
+            settingsSubmenu.removeEventListener('transitionend', hideSubmenu);
+            if (settingsToggle.getAttribute('aria-expanded') === 'false') {
+                settingsSubmenu.hidden = true;
+            }
+        };
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            hideSubmenu();
+        } else {
+            settingsSubmenu.addEventListener('transitionend', hideSubmenu);
+        }
+    } else {
+        settingsSubmenu.hidden = false;
+        requestAnimationFrame(() => {
+            if (settingsToggle.getAttribute('aria-expanded') === 'true') {
+                settingsSubmenu.classList.add('is-open');
+            }
+        });
+    }
 });
 
 sidebar?.querySelectorAll('.side-nav a').forEach((link) => {
