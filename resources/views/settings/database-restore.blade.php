@@ -18,7 +18,7 @@
         @if (! $supportedDriver)
             <p class="database-restore-message">Restore is available for MySQL, MariaDB, and file-based SQLite connections.</p>
         @elseif (! is_string($backupDirectory) || ! is_dir($backupDirectory))
-            <p class="database-restore-message">Set a valid backup folder in <a href="{{ route('settings.index') }}">General settings</a> before restoring.</p>
+            <p class="database-restore-message">Set a valid backup folder in <a href="{{ route('settings.index') }}">Database Backup</a> before restoring.</p>
         @elseif (count($backups) === 0 && ! $supportsSqlUpload)
             <p class="database-restore-message">No compatible backups were found in the configured backup folder.</p>
         @else
@@ -37,5 +37,5 @@
         @endif
     </section>
 
-    <div class="database-restore-back-link"><a class="clear-filters reset-filter-button" href="{{ route('settings.index') }}">Back to Settings</a></div>
+    <div class="database-restore-back-link"><a class="clear-filters reset-filter-button" href="{{ route('settings.index') }}">Back to Database Backup</a></div>
 @endsection

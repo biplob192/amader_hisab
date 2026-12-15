@@ -1,8 +1,8 @@
 @extends('layouts.authenticated')
-@section('title', 'Settings')
+@section('title', 'Database Backup')
 @section('page-content')
     <header class="dashboard-header">
-        <div><span class="eyebrow login-eyebrow">FAMILY FINANCES</span><h1>Settings</h1><p>Choose where database backups are stored.</p></div>
+        <div><span class="eyebrow login-eyebrow">FAMILY FINANCES</span><h1>Database Backup</h1><p>Choose where database backups are stored.</p></div>
     </header>
     @if (session('status'))<div hidden data-swal-toast="success">{{ session('status') }}</div>@endif
     @if (session('error'))<div hidden data-swal-toast="error">{{ session('error') }}</div>@endif

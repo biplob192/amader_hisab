@@ -15,8 +15,8 @@
                 <span aria-hidden="true">&#9881;</span> Settings <span class="nav-group-arrow" aria-hidden="true">&#9656;</span>
             </button>
             <div class="nav-submenu {{ request()->routeIs('settings.*') || request()->routeIs('database-restore.*') || request()->routeIs('categories.*') || request()->routeIs('expense-keys.*') ? 'is-open' : '' }}" id="settings-submenu" aria-label="Settings" @if (! request()->routeIs('settings.*') && ! request()->routeIs('database-restore.*') && ! request()->routeIs('categories.*') && ! request()->routeIs('expense-keys.*')) hidden @endif>
-                <a class="nav-subitem {{ request()->routeIs('settings.index') ? 'active' : '' }}" href="{{ route('settings.index') }}">General</a>
                 <a class="nav-subitem {{ request()->routeIs('settings.dashboard') ? 'active' : '' }}" href="{{ route('settings.dashboard') }}">Dashboard</a>
+                <a class="nav-subitem {{ request()->routeIs('settings.index') ? 'active' : '' }}" href="{{ route('settings.index') }}">Database Backup</a>
                 <a class="nav-subitem {{ request()->routeIs('database-restore.*') ? 'active' : '' }}" href="{{ route('database-restore.index') }}">Database Restore</a>
                 <a class="nav-subitem {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">Categories</a>
                 <a class="nav-subitem {{ request()->routeIs('expense-keys.*') ? 'active' : '' }}" href="{{ route('expense-keys.index') }}">Expense Keys</a>
