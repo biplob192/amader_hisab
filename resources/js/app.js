@@ -465,3 +465,16 @@ document.querySelectorAll('[data-reset-expense-filters]').forEach((button) => {
         window.location.assign(button.dataset.resetUrl);
     });
 });
+
+const restoreConfirmation = document.querySelector('[data-restore-confirmation]');
+const restoreSubmitButton = document.querySelector('[data-restore-submit]');
+
+restoreConfirmation?.addEventListener('change', () => {
+    if (restoreSubmitButton) {
+        restoreSubmitButton.disabled = !restoreConfirmation.checked;
+    }
+});
+
+if (restoreConfirmation && restoreSubmitButton) {
+    restoreSubmitButton.disabled = !restoreConfirmation.checked;
+}

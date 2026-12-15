@@ -30,6 +30,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/annual', [ReportController::class, 'annual'])->name('reports.annual');
     Route::get('/reports/expenses.pdf', [ReportController::class, 'expensesPdf'])->name('reports.expenses-pdf');
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::get('/database-restore', [SettingController::class, 'restorePage'])->name('database-restore.index');
+    Route::post('/database-restore', [SettingController::class, 'restore'])->name('database-restore.store');
     Route::get('/settings/dashboard', [SettingController::class, 'dashboard'])->name('settings.dashboard');
     Route::post('/settings/dashboard', [SettingController::class, 'updateDashboardFeature'])->name('settings.dashboard.update');
     Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
