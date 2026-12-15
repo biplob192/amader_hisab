@@ -98,7 +98,7 @@ class SettingController extends Controller
         if ($hasUploadedBackup) {
             $uploadedFile = $request->file('backup_upload');
             $readableName = Str::slug(pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME));
-            $filename = 'AmaderHisab-Uploaded-'.($readableName !== '' ? $readableName.'-' : '').now()->format('Ymd_His_u').'-'.Str::lower(Str::random(8)).'.sql';
+            $filename = now()->format('M-d-Y_H-i-s-u').'-AmaderHisab-Uploaded-'.($readableName !== '' ? $readableName.'-' : '').Str::lower(Str::random(8)).'.sql';
 
             try {
                 $storedFile = $uploadedFile->move($realDirectory, $filename);
@@ -275,7 +275,7 @@ class SettingController extends Controller
             return to_route('settings.index')->with('error', 'Save an existing writable backup folder before creating a backup.');
         }
 
-        $readableName = Str::of($validated['backup_name'] ?: 'Database backup')
+        $readableName = Str::of($validated['backup_name'] ?: 'DB Backup')
             ->replaceMatches('/[^\pL\pN _-]+/u', '')
             ->trim()
             ->replaceMatches('/\s+/', '-')
@@ -284,7 +284,7 @@ class SettingController extends Controller
         $connection = config('database.default');
         $connectionConfig = config("database.connections.{$connection}");
         $extension = ($connectionConfig['driver'] ?? null) === 'sqlite' ? 'sqlite' : 'sql';
-        $filename = 'AmaderHisab-'.$readableName.'-'.now()->format('M-d-Y_H-i-s-u').'.'.$extension;
+        $filename = now()->format('M-d-Y_H-i-s-u').'-AmaderHisab-'.$readableName.'.'.$extension;
         $backupPath = $realDirectory.DIRECTORY_SEPARATOR.$filename;
 
         try {
@@ -484,7 +484,7 @@ class SettingController extends Controller
             throw new RuntimeException('The PHP proc_open function is required to restore MySQL backups.');
         }
 
-        $safetyFilename = 'AmaderHisab-Pre-restore-'.now()->format('M-d-Y_H-i-s-u').'.sql';
+        $safetyFilename = now()->format('M-d-Y_H-i-s-u').'-AmaderHisab-Pre-Restore-DB-Backup.sql';
         $safetyPath = $backupDirectory.DIRECTORY_SEPARATOR.$safetyFilename;
 
         $this->writeDatabaseBackup($connectionConfig, $safetyPath);
@@ -742,7 +742,10 @@ class SettingController extends Controller
         $files = [];
 
         foreach (scandir($directory) ?: [] as $filename) {
-            if (! str_starts_with($filename, 'AmaderHisab-') || ! preg_match('/\.(sql|sqlite)$/i', $filename)) {
+            $isLegacyBackup = str_starts_with($filename, 'AmaderHisab-');
+            $isTimestampedBackup = preg_match('/^[A-Z][a-z]{2}-\d{1,2}-\d{4}_\d{2}-\d{2}-\d{2}-\d{6}-AmaderHisab-.+\.(sql|sqlite)$/i', $filename) === 1;
+
+            if ((! $isLegacyBackup && ! $isTimestampedBackup) || ! preg_match('/\.(sql|sqlite)$/i', $filename)) {
                 continue;
             }
 
