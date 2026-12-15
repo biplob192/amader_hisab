@@ -36,7 +36,7 @@
         @if (count($backups) > 0)
             <div class="table-scroll"><table class="expense-table"><thead><tr><th>BACKUP FILE</th><th>CREATED</th><th class="align-right">SIZE</th></tr></thead><tbody>
                 @foreach ($backups as $backup)
-                    <tr><td><strong>{{ $backup['name'] }}</strong></td><td>{{ \Illuminate\Support\Carbon::createFromTimestamp($backup['created_at'])->format('M j, Y · g:i A') }}</td><td class="align-right">{{ $backup['size'] >= 1048576 ? number_format($backup['size'] / 1048576, 1).' MB' : number_format($backup['size'] / 1024, 1).' KB' }}</td></tr>
+                    <tr><td><strong>{{ $backup['name'] }}</strong></td><td>{{ \Illuminate\Support\Carbon::createFromTimestamp($backup['created_at'], config('app.timezone'))->format('M j, Y · g:i A') }}</td><td class="align-right">{{ $backup['size'] >= 1048576 ? number_format($backup['size'] / 1048576, 1).' MB' : number_format($backup['size'] / 1024, 1).' KB' }}</td></tr>
                 @endforeach
             </tbody></table></div>
         @else
