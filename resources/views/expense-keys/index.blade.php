@@ -6,10 +6,29 @@
         <a class="primary-action" href="{{ route('expense-keys.create') }}"><span aria-hidden="true">&#43;</span> Add expense key</a>
     </header>
     @if (session('status'))<div hidden data-swal-toast="success">{{ session('status') }}</div>@endif
+    <section class="expense-filter-card">
+        <form method="GET" action="{{ route('expense-keys.index') }}" class="expense-filter-form">
+            <div class="expense-search-field"><label for="expense-key-search">Search</label><input id="expense-key-search" class="text-input" type="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Expense key name"></div>
+            <div class="form-field"><label for="expense-key-status-filter">Status</label><select id="expense-key-status-filter" class="text-input" name="status"><option value="">All statuses</option><option value="active" @selected(($filters['status'] ?? '') === 'active')>Active</option><option value="inactive" @selected(($filters['status'] ?? '') === 'inactive')>Inactive</option></select></div>
+            <div class="form-field"><label for="expense-key-total-min">Minimum total expense</label><input id="expense-key-total-min" class="text-input" type="number" min="0" step="0.01" name="total_min" value="{{ $filters['total_min'] ?? '' }}" placeholder="৳ 0.00"></div>
+            <div class="form-field"><label for="expense-key-per-page">Records per page</label><select id="expense-key-per-page" class="text-input" name="per_page"><option value="5" @selected($perPage === 5)>5</option><option value="10" @selected($perPage === 10)>10</option><option value="25" @selected($perPage === 25)>25</option><option value="50" @selected($perPage === 50)>50</option></select></div>
+            <div class="filter-actions"><button class="primary-action" type="submit">Apply Filters</button><button class="advanced-filter-trigger" type="button" data-open-expense-filters aria-haspopup="dialog" aria-controls="expense-advanced-filters">Advanced Filter</button><button class="clear-filters reset-filter-button" type="button" data-reset-expense-filters data-reset-url="{{ route('expense-keys.index') }}">Reset Filters</button></div>
+            <dialog class="expense-filter-drawer" id="expense-advanced-filters" aria-labelledby="expense-key-filter-title">
+                <div class="expense-filter-drawer-content">
+                    <header class="expense-filter-drawer-header"><div><span class="eyebrow login-eyebrow">REFINE RESULTS</span><h2 id="expense-key-filter-title">Advanced filters</h2><p>Combine these with the filters on the expense keys page.</p></div><button class="expense-filter-close" type="button" data-close-expense-filters aria-label="Close advanced filters">&times;</button></header>
+                    <div class="expense-filter-drawer-fields">
+                        <div class="form-field"><label for="expense-key-created-from">Created from</label><input id="expense-key-created-from" class="text-input" type="date" name="created_from" value="{{ $filters['created_from'] ?? '' }}"></div>
+                        <div class="form-field"><label for="expense-key-created-to">Created to</label><input id="expense-key-created-to" class="text-input" type="date" name="created_to" value="{{ $filters['created_to'] ?? '' }}"></div>
+                    </div>
+                    <footer class="expense-filter-drawer-actions"><button class="clear-filters reset-filter-button" type="button" data-reset-expense-filters data-reset-url="{{ route('expense-keys.index') }}">Reset Filters</button><button class="primary-action" type="submit">Apply Filters</button></footer>
+                </div>
+            </dialog>
+        </form>
+    </section>
     <section class="activity-card expense-table-card">
         <div class="activity-heading"><div><h2>All expense keys</h2><p>{{ $expenseKeys->total() }} {{ \Illuminate\Support\Str::plural('key', $expenseKeys->total()) }}</p></div></div>
         @if ($expenseKeys->isEmpty())
-            <div class="empty-state"><div class="empty-icon" aria-hidden="true">&#128273;</div><strong>No expense keys yet</strong><p>Add an expense key to get started.</p><a class="add-transaction" href="{{ route('expense-keys.create') }}">Add expense key</a></div>
+            <div class="empty-state"><div class="empty-icon" aria-hidden="true">&#128273;</div><strong>{{ $hasFilters ? 'No matching expense keys' : 'No expense keys yet' }}</strong><p>{{ $hasFilters ? 'Try changing or clearing your filters.' : 'Add an expense key to get started.' }}</p>@if ($hasFilters)<a class="add-transaction" href="{{ route('expense-keys.index') }}">Clear filters</a>@else<a class="add-transaction" href="{{ route('expense-keys.create') }}">Add expense key</a>@endif</div>
         @else
             <div class="table-scroll"><table class="expense-table"><thead><tr><th>NAME</th><th>STATUS</th><th class="align-right">TOTAL EXPENSE</th><th></th></tr></thead><tbody>
                 @foreach ($expenseKeys as $expenseKey)

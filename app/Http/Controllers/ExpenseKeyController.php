@@ -18,13 +18,35 @@ class ExpenseKeyController extends Controller
 {
     private const PAYERS = ['Father', 'Mother', 'Sister', 'Brother', 'Myself', 'Wife'];
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:160'],
+            'status' => ['nullable', 'in:active,inactive'],
+            'total_min' => ['nullable', 'numeric', 'min:0'],
+            'per_page' => ['nullable', 'integer', Rule::in([5, 10, 25, 50])],
+            'created_from' => ['nullable', 'date_format:Y-m-d'],
+            'created_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:created_from'],
+        ]);
+        $filters = array_filter($filters, fn ($value) => filled($value));
+        $perPage = (int) ($filters['per_page'] ?? 5);
+
+        $expenseKeys = ExpenseKey::query()
+            ->withSum('expenses', 'amount')
+            ->when(array_key_exists('search', $filters), fn ($query) => $query->where('name', 'like', '%'.$filters['search'].'%'))
+            ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status === 'active'))
+            ->when($filters['created_from'] ?? null, fn ($query, string $date) => $query->whereDate('created_at', '>=', $date))
+            ->when($filters['created_to'] ?? null, fn ($query, string $date) => $query->whereDate('created_at', '<=', $date))
+            ->when(array_key_exists('total_min', $filters), fn ($query) => $query->havingRaw('COALESCE(expenses_sum_amount, 0) >= ?', [$filters['total_min']]))
+            ->orderBy('name')
+            ->paginate($perPage)
+            ->withQueryString();
+
         return view('expense-keys.index', [
-            'expenseKeys' => ExpenseKey::query()
-                ->withSum('expenses', 'amount')
-                ->orderBy('name')
-                ->paginate(10),
+            'expenseKeys' => $expenseKeys,
+            'filters' => $filters,
+            'hasFilters' => count(array_diff_key($filters, ['per_page' => true])) > 0,
+            'perPage' => $perPage,
         ]);
     }
 
