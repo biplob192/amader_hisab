@@ -16,7 +16,18 @@
     <div class="expense-key-summary">
         <div><span>ASSIGNED EXPENSES</span><strong data-expense-count>{{ $expenseCount }}</strong></div>
         <div><span>TOTAL NET EXPENSE</span><strong data-expense-total>৳ {{ number_format($totalNet, 2) }}</strong></div>
-        <div><span>STATUS</span><strong class="dashboard-option-status {{ $expenseKey->status ? '' : 'expense-key-inactive' }}">{{ $expenseKey->status ? 'Active' : 'Inactive' }}</strong></div>
+        <div>
+            <span>STATUS</span>
+            <form class="expense-key-status-form" method="POST" action="{{ route('expense-keys.status', $expenseKey) }}" data-expense-key-status-form>
+                @csrf
+                <label class="toggle-switch-label" for="expense-key-status-{{ $expenseKey->id }}">
+                    <span class="visually-hidden">{{ $expenseKey->name }} status</span>
+                    <input class="toggle-switch-input" id="expense-key-status-{{ $expenseKey->id }}" name="status" type="checkbox" value="1" role="switch" @checked($expenseKey->status)>
+                    <span class="toggle-switch-track" aria-hidden="true"><span></span></span>
+                </label>
+                <span class="dashboard-option-status expense-key-status-label" data-status-label @if (! $expenseKey->status) style="background:#f1f2f1;color:#788178" @endif>{{ $expenseKey->status ? 'Active' : 'Inactive' }}</span>
+            </form>
+        </div>
     </div>
 
     @if (session('status'))<div hidden data-swal-toast="success">{{ session('status') }}</div>@endif
